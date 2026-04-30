@@ -13,7 +13,6 @@ const Store = () => {
   const [hasDiscount, setHasDiscount] = useState(false);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
-
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -25,12 +24,10 @@ const Store = () => {
     setLoading(true);
     try {
       let url = `${BACKEND_URL}/products`;
-      if (walletAddress) {
-        url += `?walletAddress=${walletAddress}`;
-      }
+      if (walletAddress) url += `?walletAddress=${walletAddress}`;
       const res = await fetch(url);
       const data = await res.json();
-      setProducts(data.products || []);
+      setProducts(data.products || []); // Restore all products
       setHasDiscount(data.hasDiscount || false);
     } catch (err) {
       console.error("Failed to fetch products", err);
@@ -43,11 +40,8 @@ const Store = () => {
       setMessage("Please connect your wallet first.");
       return;
     }
-
     try {
       setMessage(`Initiating purchase for ${product.name}...`);
-      
-      // 1. Create Pending Order on Backend
       const orderRes = await fetch(`${BACKEND_URL}/checkout`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -60,7 +54,6 @@ const Store = () => {
       const orderData = await orderRes.json();
       if (!orderData._id) throw new Error("Failed to create order");
 
-      // 2. Execute Transfer via Metamask
       const amountInWei = ethers.parseUnits(product.price.toString(), 18);
       setMessage("Please confirm the transaction in MetaMask...");
       
@@ -73,16 +66,12 @@ const Store = () => {
       );
 
       if (!tx || !tx.hash) throw new Error("Transaction failed or was rejected");
-      setMessage(`Transaction sent! Hash: ${tx.hash}. Verifying...`);
+      setMessage(`Transaction sent! Hash: ${tx.hash.slice(0, 10)}... Verifying...`);
 
-      // 3. Verify on Backend
       const verifyRes = await fetch(`${BACKEND_URL}/verify`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          orderId: orderData._id,
-          txHash: tx.hash
-        })
+        body: JSON.stringify({ orderId: orderData._id, txHash: tx.hash })
       });
       const verifyData = await verifyRes.json();
       
@@ -91,68 +80,103 @@ const Store = () => {
       } else {
         setMessage("Payment verification failed.");
       }
-
     } catch (err) {
       console.error(err);
       setMessage(`Error: ${err.message}`);
     }
   };
 
+  if (!mounted) return null;
+
   return (
-    <div className="bg-gradient-to-r from-gray-900 to-indigo-900 min-h-screen py-24 text-white">
-      <div className="max-w-6xl mx-auto px-4">
-        <div className="text-center mb-16">
-          <h1 className="text-5xl font-bold mb-4">Web3 Swag Store</h1>
-          <p className="text-xl text-gray-300">
-            Pay with your RBO tokens directly. Stakers with &gt; 500 RBO get 20% off automatically!
+    <div className="min-h-screen bg-[#F8F9FA] dark:bg-slate-950 pt-32 pb-20 transition-colors">
+      <div className="max-w-5xl mx-auto px-6">
+        
+        {/* Header Section */}
+        <div className="flex flex-col items-center text-center mb-16">
+          <h1 className="text-4xl md:text-6xl font-black tracking-tighter text-slate-900 dark:text-white mb-6 leading-tight">
+            A place to display your <br/>
+            <span className="text-indigo-600 dark:text-indigo-400 italic">masterpiece.</span>
+          </h1>
+          <p className="text-lg text-slate-500 dark:text-slate-400 max-w-2xl font-medium">
+            Exclusive collectibles for the RBO community. <br className="hidden md:block" />
+            Stakers unlock the 20% VIP discount automatically.
           </p>
+
+          {/* Status Badges */}
+          <div className="mt-10 flex flex-wrap justify-center gap-4">
+            {walletAddress && hasDiscount ? (
+              <div className="bg-indigo-600 text-white px-6 py-2 rounded-full font-bold text-sm tracking-tight flex items-center gap-2 shadow-xl shadow-indigo-500/20">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
+                </span>
+                VIP STATUS ACTIVE
+              </div>
+            ) : (
+              <div className="bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 px-6 py-2 rounded-full font-bold text-sm tracking-tight">
+                Stake &gt; 500 RBO for VIP Price
+              </div>
+            )}
+          </div>
           
-          {mounted && walletAddress && hasDiscount && (
-            <div className="mt-6 inline-block bg-green-500/20 border border-green-500 text-green-400 px-6 py-3 rounded-xl font-bold text-lg animate-pulse">
-              🎉 VIP STATUS ACTIVE: 20% Discount Applied!
-            </div>
-          )}
-          {mounted && walletAddress && !hasDiscount && (
-            <div className="mt-6 inline-block bg-blue-500/20 border border-blue-500 text-blue-400 px-6 py-3 rounded-xl">
-              Stake &gt; 500 RBO to unlock the 20% VIP discount.
-            </div>
-          )}
           {message && (
-            <div className="mt-6 p-4 bg-gray-800 rounded-lg text-yellow-400 border border-yellow-500/30">
+            <div className="mt-8 px-6 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm text-indigo-600 dark:text-indigo-400 font-bold text-sm">
               {message}
             </div>
           )}
         </div>
 
+        {/* Product Grid - 3 Products */}
         {loading ? (
-          <div className="text-center text-2xl">Loading products...</div>
+          <div className="flex flex-col items-center gap-4 py-20">
+            <div className="w-12 h-12 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+            <p className="font-bold text-slate-400">Curating the gallery...</p>
+          </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
             {products.map((product) => (
-              <div key={product._id} className="bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/10 hover:border-indigo-500/50 transition-all">
-                <img src={product.image} alt={product.name} className="w-full h-64 object-cover rounded-xl mb-6" />
-                <h3 className="text-2xl font-bold mb-2">{product.name}</h3>
-                <p className="text-gray-400 mb-6 h-12">{product.description}</p>
-                
-                <div className="flex items-center justify-between mb-6">
-                  <div>
-                    {product.discountApplied ? (
-                      <div className="flex flex-col">
-                        <span className="text-gray-500 line-through text-sm">{product.originalPrice} RBO</span>
-                        <span className="text-3xl font-bold text-green-400">{product.price} RBO</span>
-                      </div>
-                    ) : (
-                      <span className="text-3xl font-bold text-yellow-400">{product.price} RBO</span>
-                    )}
-                  </div>
+              <div 
+                key={product._id} 
+                className="group relative bg-white dark:bg-slate-900 rounded-[2.5rem] p-4 shadow-2xl shadow-slate-200/50 dark:shadow-none border border-slate-100 dark:border-slate-800 transition-all duration-500 hover:-translate-y-4 flex flex-col h-full"
+              >
+                <div className="relative overflow-hidden rounded-[2rem] aspect-square mb-8">
+                  <img 
+                    src={product.image} 
+                    alt={product.name} 
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" 
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
                 </div>
-
-                <button 
-                  onClick={() => handleBuy(product)}
-                  className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-xl transition-colors"
-                >
-                  Buy with RBO
-                </button>
+                
+                <div className="px-4 pb-4 flex flex-col flex-grow">
+                  <div className="flex justify-between items-start mb-2">
+                    <h3 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white leading-tight">
+                      {product.name}
+                    </h3>
+                    <div className="text-right">
+                      {product.discountApplied ? (
+                        <>
+                          <p className="text-xs text-slate-400 line-through font-bold">{product.originalPrice} RBO</p>
+                          <p className="text-2xl font-black text-indigo-600 dark:text-indigo-400">{product.price} RBO</p>
+                        </>
+                      ) : (
+                        <p className="text-2xl font-black text-slate-900 dark:text-white">{product.price} RBO</p>
+                      )}
+                    </div>
+                  </div>
+                  
+                  <p className="text-slate-500 dark:text-slate-400 text-sm font-medium mb-8 leading-relaxed flex-grow">
+                    {product.description}
+                  </p>
+                  
+                  <button 
+                    onClick={() => handleBuy(product)}
+                    className="w-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 py-5 rounded-2xl font-black text-sm tracking-widest uppercase transition-all hover:bg-indigo-600 dark:hover:bg-indigo-500 hover:text-white dark:hover:text-white shadow-xl shadow-slate-900/10 mt-auto"
+                  >
+                    Acquire Masterpiece
+                  </button>
+                </div>
               </div>
             ))}
           </div>
