@@ -154,22 +154,17 @@ const Store = () => {
                     <h3 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white leading-tight">
                       {product.name}
                     </h3>
-                    <div className="text-right">
-                      {product.discountApplied ? (
-                        <>
-                          <p className="text-xs text-slate-400 line-through font-bold">{product.originalPrice} RBO</p>
-                          <p className="text-2xl font-black text-indigo-600 dark:text-indigo-400">{product.price} RBO</p>
-                        </>
-                      ) : (
-                        <p className="text-2xl font-black text-slate-900 dark:text-white">{product.price} RBO</p>
-                      )}
-                    </div>
                   </div>
                   
                   <p className="text-slate-500 dark:text-slate-400 text-sm font-medium mb-8 leading-relaxed flex-grow">
                     {product.description}
                   </p>
                   
+                  {product.discountApplied && (
+                    <p className="text-xs font-bold text-slate-400 mb-1">
+                      VIP Discount: <span className="line-through">{product.originalPrice} RBO</span>
+                    </p>
+                  )}
                   <button 
                     onClick={() => handleBuy(product)}
                     className="w-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 py-5 rounded-2xl font-black text-sm tracking-widest uppercase transition-all hover:bg-indigo-600 dark:hover:bg-indigo-500 hover:text-white dark:hover:text-white shadow-xl shadow-slate-900/10 mt-auto flex items-center justify-center gap-2"
