@@ -40,8 +40,11 @@ const Navbar = () => {
           
           <div className="h-6 w-px bg-slate-200 dark:bg-slate-800"></div>
           
-          <button className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-900 transition-colors">
-            <svg className="w-5 h-5 text-slate-600 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <button 
+            onClick={() => document.documentElement.classList.toggle('dark')}
+            className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-900 transition-colors group"
+          >
+            <svg className="w-5 h-5 text-slate-600 dark:text-slate-400 group-hover:text-indigo-600 dark:group-hover:text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
             </svg>
           </button>

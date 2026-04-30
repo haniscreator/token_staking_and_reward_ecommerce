@@ -172,9 +172,9 @@ const Store = () => {
                   
                   <button 
                     onClick={() => handleBuy(product)}
-                    className="w-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 py-5 rounded-2xl font-black text-sm tracking-widest uppercase transition-all hover:bg-indigo-600 dark:hover:bg-indigo-500 hover:text-white dark:hover:text-white shadow-xl shadow-slate-900/10 mt-auto"
+                    className="w-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 py-5 rounded-2xl font-black text-sm tracking-widest uppercase transition-all hover:bg-indigo-600 dark:hover:bg-indigo-500 hover:text-white dark:hover:text-white shadow-xl shadow-slate-900/10 mt-auto flex items-center justify-center gap-2"
                   >
-                    Acquire Masterpiece
+                    <span>Buy for {product.price} RBO</span>
                   </button>
                 </div>
               </div>
