@@ -42,49 +42,52 @@ const LoginForm = ({amountInEther, setAmountInEther, amountInRBO, setAmountInRBO
   
 
   return (
-    <div className="flex bg-white/10 items-center justify-center w-full">
-      <div className="w-full p-8 space-y-6  rounded-lg shadow-lg">
-        <h2 className="text-2xl font-semibold r text-gray-300">In Progress</h2>
+    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8 rounded-2xl shadow-sm text-slate-900 dark:text-white transition-colors">
+      <div className="w-full space-y-6">
+        <div className="flex justify-between items-center">
+          <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">Participate in Presale</h2>
+          <span className="bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-bold px-3 py-1 text-xs rounded-full uppercase tracking-wider">In Progress</span>
+        </div>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label htmlFor="amountInEther" className="block text-sm font-medium text-yellow-500">
-              ETH
+            <label htmlFor="amountInEther" className="block text-sm font-bold text-slate-400 uppercase tracking-wider mb-2">
+              ETH Amount
             </label>
             <input
               type="number"
               id="amountInEther"
               value={amountInEther}
               onChange={handleOnchangeInEther}
-              className="w-full px-4 py-2 mt-2 text-sm border bg-gray-200 "
+              className="bg-[#F8F9FA] dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 rounded-xl text-slate-900 dark:text-white w-full font-medium text-lg outline-none focus:border-indigo-500 transition-all"
               placeholder="00.00 ETH"
               required
             />
           </div>
 
           <div>
-            <label htmlFor="amountInRBO" className="block text-sm font-medium text-yellow-500">
-              RBO
+            <label htmlFor="amountInRBO" className="block text-sm font-bold text-slate-400 uppercase tracking-wider mb-2">
+              RBO Tokens Recieved
             </label>
             <input
-              type="Number"
+              type="number"
               id="amountInRBO"
               value={amountInRBO}
               onChange={handleOnchangeInRBO}
-              className="w-full px-4 py-2 mt-2 text-sm border bg-gray-200"
+              className="bg-[#F8F9FA] dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 rounded-xl text-slate-900 dark:text-white w-full font-medium text-lg outline-none focus:border-indigo-500 transition-all"
               placeholder="00.00 RBO"
               required
             />
-          <span className='text-gray-300 text-sm'>{error? error:''}</span>
+            {error && <span className='text-sm text-red-500 font-bold block mt-2'>{error}</span>}
           </div>
 
           <button
             type="submit"
-            className="w-full font-bold py-2 mt-4 text-white bg-yellow-500"
+            className="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3.5 px-6 rounded-xl text-base font-bold tracking-tight shadow-lg shadow-indigo-500/20 transition-all mt-6"
           >
              {isLoading ? (
-            <Loader className="text-white dark:text-white animate-spin mx-auto" size={34} />
+            <Loader className="text-white dark:text-white animate-spin mx-auto" size={24} />
           ) : (
-            'Buy'
+            'Contribute now'
           )}
           </button>
         </form>

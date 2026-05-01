@@ -94,97 +94,83 @@ const Staking = () => {
   }
 
   return (
-    <div>
-      {/* <section className="lg:flex items-center justify-center bg-gradient-to-r from-indigo-600 to-purple-600 py-24 min-h-screen relative overflow-hidden"> */}
-        <div className="text-center text-white px-4 md:px-8">
-          <div className="max-w-5xl mx-auto text-center space-y-6 relative z-10">
-            {/* Heading */}
-            {/* <h2 className="text-5xl font-bold text-white">RBO - Stake Your Tokens</h2> */}
-
-            {/* Subheading */}
-            {/* <p className="text-xl text-gray-200">
-              Secure your future by staking your tokens in our platform. Choose your staking plan and earn rewards based on your commitment!
-            </p> */}
-
-            {/* Staking Amount Input */}
-            <div className="mt-8">
-              <input
-                type="number"
-                value={stakeAmount}
-                onChange={handleStakeAmount}
-                placeholder="Enter amount to stake"
-                className="bg-white/10 p-4 rounded-lg backdrop-blur-md text-white border border-gray-500 w-full text-lg ring-amber-300"
-              />
-              <span className='text-sm text-yellow-300'>{error? error:''}</span>
-            </div>
-
-            {/* Staking Plans */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
-              {/* 30 Days Plan */}
-              <div
-                onClick={() => setSelectedPlan('OneMonth')}
-                className={`bg-white/10 p-6 rounded-lg backdrop-blur-md cursor-pointer hover:bg-indigo-700 transition-colors duration-300 ${selectedPlan === 'OneMonth' ? 'border-2 border-yellow-400' : ''}`}
-              >
-                <h3 className="text-2xl font-semibold text-yellow-400">30 Days</h3>
-                <p className="text-gray-200">Earn 10% Rewards</p>
-              </div>
-
-              {/* 90 Days Plan */}
-              <div
-                onClick={() => setSelectedPlan('ThreeMonths')}
-                className={`bg-white/10 p-6 rounded-lg backdrop-blur-md cursor-pointer hover:bg-indigo-700 transition-colors duration-300 ${selectedPlan === 'ThreeMonths' ? 'border-2 border-yellow-400' : ''}`}
-              >
-                <h3 className="text-2xl font-semibold text-yellow-400">90 Days</h3>
-                <p className="text-gray-200">Earn 20% Rewards</p>
-              </div>
-
-              {/* 180 Days Plan */}
-              <div
-                onClick={() => setSelectedPlan('SixMonths')}
-                className={`bg-white/10 p-6 rounded-lg backdrop-blur-md cursor-pointer hover:bg-indigo-700 transition-colors duration-300 ${selectedPlan === 'SixMonths' ? 'border-2 border-yellow-400' : ''}`}
-              >
-                <h3 className="text-2xl font-semibold text-yellow-400">180 Days</h3>
-                <p className="text-gray-200">Earn 35% Rewards</p>
-              </div>
-            </div>
-            <span className='text-sm text-yellow-300'>{errors? errors:''}</span>
-
-
-            {/* Wallet Connect Button */}
-            <div className="mt-8">
-              <button
-                onClick={walletAddress? handleDisconnect: handleConnect}
-                className="bg-yellow-400 text-black py-4 px-12 rounded-xl text-lg font-medium shadow-md hover:bg-yellow-500 transition-colors w-full"
-              >
-                {walletAddress ? walletAddress : 'Connect Wallet'}
-              </button>
-            </div>
-
-            {/* Stake Button */}
-            <div className="mt-8 flex gap-8">
-            <button
-                onClick={handleEarly}
-                className="bg-yellow-400 text-black py-4 px-12 rounded-xl text-lg font-medium shadow-md hover:bg-yellow-500 transition-colors w-full"
-              >
-               Unstake Tokens
-              </button>
-              <button
-                onClick={handleStake}
-                className="bg-yellow-400 text-black py-4 px-12 rounded-xl text-lg font-medium shadow-md hover:bg-yellow-500 transition-colors w-full"
-              >
-                Stake Tokens
-              </button>
-            </div>
-
-            {/* Information */}
-            {/* <div className="mt-8">
-              <p className="text-xl text-gray-200">
-                By staking, you are locking your tokens into our platform and earning rewards based on your selected plan duration. Make sure to check your rewards after the staking period ends.
-              </p>
-            </div> */}
-          </div>
+    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8 rounded-2xl shadow-sm text-slate-900 dark:text-white transition-colors">
+      <div className="max-w-xl mx-auto space-y-6">
+        
+        {/* Staking Amount Input */}
+        <div>
+          <label className="block text-sm font-bold text-slate-400 uppercase tracking-wider mb-2">Amount to Stake</label>
+          <input
+            type="number"
+            value={stakeAmount}
+            onChange={handleStakeAmount}
+            placeholder="e.g. 600"
+            className="bg-[#F8F9FA] dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 rounded-xl text-slate-900 dark:text-white w-full font-medium text-lg outline-none focus:border-indigo-500 transition-all"
+          />
+          {error && <span className='text-sm text-red-500 font-bold block mt-2'>{error}</span>}
         </div>
-      {/* </section> */}
+
+        {/* Staking Plans */}
+        <div>
+          <label className="block text-sm font-bold text-slate-400 uppercase tracking-wider mb-2">Select Duration</label>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            {/* 30 Days Plan */}
+            <div
+              onClick={() => setSelectedPlan('OneMonth')}
+              className={`p-4 rounded-xl border cursor-pointer text-center transition-all ${selectedPlan === 'OneMonth' ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-bold' : 'border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'}`}
+            >
+              <h3 className="text-xl font-black">30 Days</h3>
+              <p className="text-xs font-semibold text-slate-400 mt-1 uppercase">10% APY</p>
+            </div>
+
+            {/* 90 Days Plan */}
+            <div
+              onClick={() => setSelectedPlan('ThreeMonths')}
+              className={`p-4 rounded-xl border cursor-pointer text-center transition-all ${selectedPlan === 'ThreeMonths' ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-bold' : 'border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'}`}
+            >
+              <h3 className="text-xl font-black">90 Days</h3>
+              <p className="text-xs font-semibold text-slate-400 mt-1 uppercase">20% APY</p>
+            </div>
+
+            {/* 180 Days Plan */}
+            <div
+              onClick={() => setSelectedPlan('SixMonths')}
+              className={`p-4 rounded-xl border cursor-pointer text-center transition-all ${selectedPlan === 'SixMonths' ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-bold' : 'border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'}`}
+            >
+              <h3 className="text-xl font-black">180 Days</h3>
+              <p className="text-xs font-semibold text-slate-400 mt-1 uppercase">35% APY</p>
+            </div>
+          </div>
+          {errors && <span className='text-sm text-red-500 font-bold block mt-2'>{errors}</span>}
+        </div>
+
+        {/* Wallet Connect Button */}
+        <div>
+          <button
+            onClick={walletAddress ? handleDisconnect : handleConnect}
+            className="w-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 py-3.5 px-6 rounded-xl text-base font-bold tracking-tight shadow-sm transition-all"
+          >
+            {walletAddress ? `Disconnect (${walletAddress.slice(0, 6)}...${walletAddress.slice(-4)})` : 'Connect Wallet'}
+          </button>
+        </div>
+
+        {/* Action Buttons */}
+        <div className="flex gap-4">
+          <button
+            onClick={handleEarly}
+            className="w-1/2 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 py-3.5 px-6 rounded-xl text-base font-bold tracking-tight shadow-sm transition-all"
+          >
+            Unstake
+          </button>
+          <button
+            onClick={handleStake}
+            className="w-1/2 bg-indigo-600 hover:bg-indigo-700 text-white py-3.5 px-6 rounded-xl text-base font-bold tracking-tight shadow-lg shadow-indigo-500/20 transition-all"
+          >
+            Stake
+          </button>
+        </div>
+
+      </div>
     </div>
   );
 };

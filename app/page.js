@@ -72,7 +72,7 @@ const Countdown = ({ targetDate }) => {
 
 export default function Home() {
   return (
-    <div className="bg-gradient-to-r from-indigo-900 to-purple-800 min-h-screen text-white">
+    <div className="bg-[#F8F9FA] dark:bg-slate-950 min-h-screen text-slate-900 dark:text-white transition-colors">
       {/* Header */}
 
       <HeroPage/>
@@ -80,60 +80,6 @@ export default function Home() {
       <Tokenomics/>
       <RoadmapSection/>
       <FAQSection/>
-      {/* Presale Section */}
-      {/* <section id="presale" className="py-16 bg-gray-900 text-center space-y-8">
-        <h2 className="text-4xl font-bold text-yellow-400">Token Presale</h2>
-        <p className="text-lg text-gray-400">Get in early! Secure your tokens now.</p>
-
-        <div className="space-y-4">
-          <p className="text-xl font-medium text-white">Presale Price: {DummyData.presalePrice}</p>
-          <p className="text-xl font-medium text-white">Raised: {DummyData.raisedAmount} of {DummyData.hardCap}</p>
-          <p className="text-xl font-medium text-white">Soft Cap: {DummyData.softCap}</p>
-        </div>
-
-        <Countdown targetDate={DummyData.presaleEndDate} />
-
-        <button className="bg-indigo-600 text-white py-3 px-8 rounded-xl shadow-lg mt-6 hover:bg-indigo-700 transition-all">
-          Buy Tokens Now
-        </button>
-      </section> */}
-
-      {/* Airdrop Section */}
-      {/* <section id="airdrop" className="py-16 bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-center space-y-8">
-        <h2 className="text-4xl font-bold">Airdrop</h2>
-        <p className="text-lg text-gray-200">Join our airdrop and earn free tokens just by participating!</p>
-
-        <div className="space-y-4">
-          <p className="text-xl text-white">To Participate:</p>
-          <ul className="list-inside list-disc text-gray-100 space-y-2">
-            <li>Follow us on Twitter</li>
-            <li>Join our Telegram channel</li>
-            <li>Complete a simple task</li>
-          </ul>
-        </div>
-
-        <button className="bg-yellow-500 text-black py-3 px-8 rounded-xl shadow-lg mt-6 hover:bg-yellow-400 transition-all">
-          Participate Now
-        </button>
-      </section> */}
-
-      {/* Stake & Earn Section */}
-      {/* <section id="stake" className="py-16 bg-gray-900 text-white text-center space-y-8">
-        <h2 className="text-4xl font-bold">Stake & Earn</h2>
-        <p className="text-lg text-gray-400">Earn passive rewards by staking MyToken. The more you stake, the more you earn.</p>
-
-        <div className="space-y-4">
-          <p className="text-xl font-medium text-white">Annual Yield: 12%</p>
-          <p className="text-xl font-medium text-white">Minimum Stake: 100 MTK</p>
-        </div>
-
-        <button className="bg-indigo-600 text-white py-3 px-8 rounded-xl shadow-lg mt-6 hover:bg-indigo-700 transition-all">
-          Stake Now
-        </button>
-      </section> */}
-
-      {/* Footer */}
-      
     </div>
   );
 }

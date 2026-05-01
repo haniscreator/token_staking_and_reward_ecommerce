@@ -50,76 +50,42 @@ const PreSale = () => {
 
  
   return (
-    <div className="bg-gradient-to-r from-indigo-600 to-purple-600 ">
-      <section className="lg:flex  max-w-[90rem] mx-auto items-center justify-center py-24 min-h-screen relative overflow-hidden">
+    <div className="bg-[#F8F9FA] dark:bg-slate-950 min-h-screen pt-32 pb-20 transition-colors">
+      <section className="lg:flex max-w-6xl mx-auto items-start justify-between gap-12 px-6">
         {/* Heading */}
-        <div className="text-center text-white px-4 md:px-8">
-          <div className="max-w-5xl mx-auto text-center space-y-6 relative z-10">
-            {/* Heading */}
-            <h2 className="text-5xl font-bold text-white">RBO - Stake Your Tokens</h2>
+        <div className="lg:w-1/2 space-y-6">
+          <h1 className="text-4xl md:text-5xl font-black tracking-tighter text-slate-900 dark:text-white mb-6 leading-tight">
+            RBO - Stake <br/>
+            <span className="text-indigo-600 dark:text-indigo-400 italic">Your Tokens.</span>
+          </h1>
 
-{/* Subheading */}
-<p className="text-xl text-gray-200">
-  Secure your future by staking your tokens in our platform. Choose your staking plan and earn rewards based on your commitment!
-</p>
-            {/* Token Details */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
-              <div className="bg-white/10 p-6 rounded-lg backdrop-blur-md">
-                <h3 className="text-2xl font-semibold text-yellow-400">
-                  100M+
-                </h3>
-                <p className="text-gray-200">Total Stake</p>
-              </div>
-              <div className="bg-white/10 p-6 rounded-lg backdrop-blur-md">
-                <h3 className="text-2xl font-semibold text-yellow-400">20%</h3>
-                <p className="text-gray-200">Reward%</p>
-              </div>
-              <div className="bg-white/10 p-6 rounded-lg backdrop-blur-md">
-                <h3 className="text-2xl font-semibold text-yellow-400">
-                  {/* 0{ethers.formatUnits(v.stakeAmount.msg, 18)} */}
-                  {0}
-                </h3>
-                <p className="text-gray-200">Stake Amount</p>
-              </div>
+          <p className="text-lg text-slate-500 dark:text-slate-400 font-medium">
+            Secure your future by staking your tokens in our platform. Choose your staking plan and earn rewards based on your commitment!
+          </p>
+
+          {/* Token Details */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-8">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 rounded-2xl shadow-sm text-slate-900 dark:text-white">
+              <h3 className="text-2xl font-black text-indigo-600 dark:text-indigo-400">
+                100M+
+              </h3>
+              <p className="text-sm font-bold text-slate-400 mt-1 uppercase tracking-wider">Total Stake</p>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
-              <div className="bg-white/10 p-6 rounded-lg backdrop-blur-md">
-                <h3 className="text-2xl font-semibold text-yellow-400">
-                 0{}
-                </h3>
-                <p className="text-gray-200">Stake Reward </p>
-              </div>
-              <div className="bg-white/10 p-6 rounded-lg backdrop-blur-md">
-                <h3 className="text-2xl font-semibold text-yellow-400">30 Days</h3>
-                <p className="text-gray-200">Period</p>
-              </div>
-              <div className="bg-white/10 p-6 rounded-lg backdrop-blur-md">
-                <h3 className="text-2xl font-semibold text-yellow-400">
-                  1000
-                </h3>
-                <p className="text-gray-200">Minimum</p>
-              </div>
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 rounded-2xl shadow-sm text-slate-900 dark:text-white">
+              <h3 className="text-2xl font-black text-indigo-600 dark:text-indigo-400">20%</h3>
+              <p className="text-sm font-bold text-slate-400 mt-1 uppercase tracking-wider">Reward Rate</p>
             </div>
-            <div className="mt-8">
-              <p className="text-xl text-gray-200">
-                By staking, you are locking your tokens into our platform and earning rewards based on your selected plan duration. Make sure to check your rewards after the staking period ends.
-              </p>
-            </div>
-            {/* Call-to-Action Button */}
-            {/* <div className="space-x-4 ">
-              <button  className="bg-yellow-400 text-black py-3 px-8 rounded-xl text-lg font-medium shadow-md hover:bg-yellow-500 transition-colors mt-8">
-                Airdrop
-              </button>
-              <button className="hidden md:inline border-[2px] border-yellow-400 text-white font-bold py-2 px-8 rounded-xl text-lg shadow-md hover:bg-yellow-500 transition-colors mt-8">
-                Connect Wallet
-              </button>
-            </div> */}
+          </div>
+
+          <div className="mt-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 rounded-2xl shadow-sm">
+            <p className="text-sm text-slate-500 dark:text-slate-400 font-medium">
+              By staking, you are locking your tokens into our platform and earning rewards based on your selected plan duration. Make sure to check your rewards after the staking period ends.
+            </p>
           </div>
         </div>
 
-        <div className="lg:w-2/4">
-        {/* <LoginForm amountInEther={amountInEther} setAmountInEther={setAmountInEther} amountInRBO={amountInRBO} setAmountInRBO={setAmountInRBO}/> */}
-        <Staking/>
+        <div className="lg:w-1/2 mt-12 lg:mt-0 w-full">
+          <Staking/>
         </div>
       </section>
     </div>
