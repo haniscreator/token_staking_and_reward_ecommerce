@@ -4,10 +4,11 @@ import Link from "next/link";
 import { useWalletStore } from '@/store/walletStore';
 import StakeAbi from '@/lib/abi/StakeAbi';
 import ERC20abi from '@/lib/abi/Ecr20ABI';
+import { ethers } from 'ethers';
 
 const Staking = () => {
   const [stakeAmount, setStakeAmount] = useState('');
-  const [selectedPlan, setSelectedPlan] = useState('30');  // Default staking plan
+  const [selectedPlan, setSelectedPlan] = useState('OneMonth');  // Default staking plan
   const [error, setError] = useState(false);
   const [errors, setErrors] = useState(false);
   const {callTransactionFunction, callReadOnlyFunction, connectWallet, disconnectWallet, walletAddress} = useWalletStore()
@@ -47,16 +48,18 @@ const Staking = () => {
       return;
     }
   
-    console.log(process.env.NEXT_PUBLIC_STAKE_CONTRACT_ADDRESS, StakeAbi, 'stake', parseInt(stakeAmount), period);
-    await handleApprove()
+    const parsedAmount = ethers.parseEther(stakeAmount);
+    console.log(process.env.NEXT_PUBLIC_STAKE_CONTRACT_ADDRESS, StakeAbi, 'stake', parsedAmount.toString(), period);
+    await handleApprove();
     
-    const tx = await callTransactionFunction(process.env.NEXT_PUBLIC_STAKE_CONTRACT_ADDRESS, StakeAbi, 'stake', stakeAmount, period);
+    const tx = await callTransactionFunction(process.env.NEXT_PUBLIC_STAKE_CONTRACT_ADDRESS, StakeAbi, 'stake', parsedAmount, period);
     console.log({ tx });
   };
   
 
   const handleApprove = async()=>{
-    const tx = await callTransactionFunction(process.env.NEXT_PUBLIC_ERC20_CONTRACT_ADDRESS, ERC20abi, 'approve', process.env.NEXT_PUBLIC_STAKE_CONTRACT_ADDRESS, stakeAmount);
+    const parsedAmount = ethers.parseEther(stakeAmount);
+    const tx = await callTransactionFunction(process.env.NEXT_PUBLIC_ERC20_CONTRACT_ADDRESS, ERC20abi, 'approve', process.env.NEXT_PUBLIC_STAKE_CONTRACT_ADDRESS, parsedAmount);
     // console.log({ tx });
 
   }
@@ -69,9 +72,9 @@ const Staking = () => {
 
   const handleConnect = async() => {
     connectWallet(StakeAbi, process.env.NEXT_PUBLIC_STAKE_CONTRACT_ADDRESS)
-    const currentReward = await callTransactionFunction(process.env.NEXT_PUBLIC_STAKE_CONTRACT_ADDRESS, StakeAbi, 'getCurrentReward', walletAddress);
-    const stakeAmount = await callTransactionFunction(process.env.NEXT_PUBLIC_STAKE_CONTRACT_ADDRESS, StakeAbi, 'stakedAmount', walletAddress);
-    const period = await callTransactionFunction(process.env.NEXT_PUBLIC_STAKE_CONTRACT_ADDRESS, StakeAbi, 'stakingPeriods', walletAddress);
+    const currentReward = await callReadOnlyFunction(StakeAbi, process.env.NEXT_PUBLIC_STAKE_CONTRACT_ADDRESS, 'getCurrentReward', walletAddress);
+    const stakeAmount = await callReadOnlyFunction(StakeAbi, process.env.NEXT_PUBLIC_STAKE_CONTRACT_ADDRESS, 'stakedAmount', walletAddress);
+    const period = await callReadOnlyFunction(StakeAbi, process.env.NEXT_PUBLIC_STAKE_CONTRACT_ADDRESS, 'stakingPeriods', walletAddress);
     console.log({currentReward, stakeAmount, period, walletAddress});
 
   }

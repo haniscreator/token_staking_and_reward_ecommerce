@@ -25,7 +25,45 @@ const getMetaMaskProvider = async () => {
     throw new Error("MetaMask not found. If you have Trust Wallet, please disable it temporarily.");
   }
 
-  await provider.request({ method: "eth_requestAccounts" });
+  // Force MetaMask to ask which account to connect (Perfect for switching between Customer 1 and Customer 2)
+  await provider.request({
+    method: "wallet_requestPermissions",
+    params: [{ eth_accounts: {} }],
+  });
+
+  // Automatically force switch to Sepolia Testnet (Chain ID: 11155111 or 0xaa36a7 in hex)
+  try {
+    await provider.request({
+      method: "wallet_switchEthereumChain",
+      params: [{ chainId: "0xaa36a7" }],
+    });
+  } catch (switchError) {
+    if (switchError.code === 4902) {
+      try {
+        await provider.request({
+          method: "wallet_addEthereumChain",
+          params: [
+            {
+              chainId: "0xaa36a7",
+              chainName: "Sepolia Test Network",
+              rpcUrls: ["https://rpc2.sepolia.org"],
+              nativeCurrency: {
+                name: "SepoliaETH",
+                symbol: "SepoliaETH",
+                decimals: 18,
+              },
+              blockExplorerUrls: ["https://sepolia.etherscan.io"],
+            },
+          ],
+        });
+      } catch (addError) {
+        console.error("Failed to add Sepolia chain:", addError);
+      }
+    } else {
+      console.error("Failed to switch to Sepolia network:", switchError);
+    }
+  }
+
   return new ethers.BrowserProvider(provider);
 };
 
@@ -132,7 +170,7 @@ export const useWalletStore = create((set, get) => {
       if (!walletAddress) {
         console.log("Wallet not connected. Connecting...");
         const { connectWallet } = get();
-        await connectWallet(); // Automatically connect the wallet
+        await connectWallet(CONTRACT_ABI, NEXT_PUBLIC_CONTRACT_ADDRESS); // Automatically connect the wallet
       }
 
    
@@ -246,56 +284,36 @@ export const useWalletStore = create((set, get) => {
     ) => {
       set({ storeErr: null });
 
-      const { contract, provider, walletAddress } = get();
-
-      // If contract is not available, connect wallet
-      if (!contract) {
-        console.log("Contract not available. Connecting wallet...");
-
-        // Bypass Web3Modal and connect directly to MetaMask
-        const web3Provider = await getMetaMaskProvider();
-        const signer = await web3Provider.getSigner();
-        const address = await signer.getAddress();
-
-        // Update store with provider and wallet address
-        set({ provider: web3Provider, walletAddress: address });
-
-        // Create contract instance with signer
-        const newContract = new ethers.Contract(
-          NEXT_PUBLIC_CONTRACT_ADDRESS,
-          CONTRACT_ABI, // Ensure you have the correct ABI
-          signer
-        ); // Attempt to connect wallet and set contract
-        set({ contract: newContract });
+      const { provider } = get();
+      let currentProvider = provider;
+      
+      if (!currentProvider) {
+        currentProvider = await getMetaMaskProvider();
+        set({ provider: currentProvider });
       }
+      
+      const network = await currentProvider.getNetwork();
+      console.log("METAMASK NETWORK ID:", network.chainId);
 
-      const { contract: updatedContract } = get(); // Get the updated updatedContract after wallet connection
-      console.log("Connected to updatedContract:", updatedContract);
+      // IMPORTANT: Use currentProvider instead of signer for read-only calls
+      // This prevents MetaMask from silently returning 0x if it attempts to simulate a transaction
+      const targetContract = new ethers.Contract(
+        NEXT_PUBLIC_CONTRACT_ADDRESS,
+        CONTRACT_ABI,
+        currentProvider
+      );
 
-      // Check if the updatedContract is still null after connectWallet
-      if (!updatedContract) {
-        console.error("Contract still not available after connecting wallet.");
+      // Check if the method is available on the targetContract
+      if (typeof targetContract[methodName] !== "function") {
+        console.log(`Method ${methodName} is not available on the contract.`);
         set({
-          storeErr: "Contract still not available after connecting wallet.",
+          storeErr: `Method ${methodName} is not available.`,
         });
-
-        return;
-      }
-
-      // Check if the method is available on the updatedContract
-      if (typeof updatedContract[methodName] !== "function") {
-        console.error(
-          `Method ${methodName} is not available on the updatedContract.`
-        );
-        set({
-          storeErr: `Method ${methodName} is not available on the updatedContract.`,
-        });
-
         return;
       }
 
       try {
-        const result = await updatedContract[methodName](...params);
+        const result = await targetContract[methodName](...params);
         console.log("Read-only function result:", result);
         return result;
       } catch (error) {

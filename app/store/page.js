@@ -57,7 +57,7 @@ const Store = () => {
       const amountInWei = ethers.parseUnits(product.price.toString(), 18);
       setMessage("Please confirm the transaction in MetaMask...");
       
-      const tx = await callTransactionFunction(
+      const txResult = await callTransactionFunction(
         process.env.NEXT_PUBLIC_ERC20_CONTRACT_ADDRESS, 
         Erc20ABI, 
         'transfer', 
@@ -65,16 +65,26 @@ const Store = () => {
         amountInWei
       );
 
-      if (!tx || tx.success === false) {
+      if (!txResult || txResult.success === false) {
         setMessage("Transaction was cancelled or rejected.");
         return;
       }
-      setMessage(`Transaction sent! Hash: ${tx.hash.slice(0, 10)}... Verifying...`);
+      const txHash = txResult.msg?.hash || (typeof txResult.msg === 'string' ? txResult.msg : '');
+      setMessage(`Transaction sent! Hash: ${txHash ? txHash.slice(0, 10) : ''}... Confirming on blockchain...`);
+
+      if (txResult.msg && typeof txResult.msg.wait === 'function') {
+        try {
+          await txResult.msg.wait();
+        } catch (e) {
+          console.error("Wait error:", e.message);
+        }
+      }
+      setMessage("Transaction confirmed! Verifying payment...");
 
       const verifyRes = await fetch(`${BACKEND_URL}/verify`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ orderId: orderData._id, txHash: tx.hash })
+        body: JSON.stringify({ orderId: orderData._id, txHash: txHash })
       });
       const verifyData = await verifyRes.json();
       

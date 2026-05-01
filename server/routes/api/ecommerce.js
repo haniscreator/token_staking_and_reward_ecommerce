@@ -113,7 +113,18 @@ router.post('/verify', async (req, res) => {
     if (!order) return res.status(404).json({ msg: 'Order not found' });
 
     // Wait for the transaction to be mined
-    const receipt = await provider.getTransactionReceipt(txHash);
+    let receipt = await provider.getTransactionReceipt(txHash);
+    if (!receipt) {
+      console.log(`Transaction ${txHash} not mined yet, waiting for confirmation...`);
+      try {
+        receipt = await Promise.race([
+          provider.waitForTransaction(txHash),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout waiting for tx')), 25000))
+        ]);
+      } catch (e) {
+        console.error("Timeout waiting for transaction receipt:", e.message);
+      }
+    }
     
     if (receipt && receipt.status === 1) {
       // Transaction successful

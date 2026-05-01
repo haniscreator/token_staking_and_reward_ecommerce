@@ -19,10 +19,24 @@ const PreSale = () => {
   const [period, setperiod] = useState()
 
   useEffect(()=>{
+    if (!walletAddress) return;
+
     const fetch = async ()=>{
-      const currentReward = await callTransactionFunction(process.env.NEXT_PUBLIC_STAKE_CONTRACT_ADDRESS, StakeAbi, 'getCurrentReward', walletAddress);
-      const stakeAmount = await callTransactionFunction(process.env.NEXT_PUBLIC_STAKE_CONTRACT_ADDRESS, StakeAbi, 'stakedAmount', walletAddress);
-      const period = await callTransactionFunction(process.env.NEXT_PUBLIC_STAKE_CONTRACT_ADDRESS, StakeAbi, 'stakingPeriods', walletAddress);
+      console.log("CRITICAL DEBUG: The STAKING contract address being used is:", process.env.NEXT_PUBLIC_STAKE_CONTRACT_ADDRESS);
+      
+      try {
+        // Direct Alchemy test
+        const alchemyProvider = new ethers.JsonRpcProvider("https://eth-sepolia.g.alchemy.com/v2/q08TcDVNjeoVqQ0yXs4if");
+        const alchemyContract = new ethers.Contract(process.env.NEXT_PUBLIC_STAKE_CONTRACT_ADDRESS, StakeAbi, alchemyProvider);
+        const alchemyResult = await alchemyContract.getCurrentReward(walletAddress);
+        console.log("🔥 ALCHEMY RPC SUCCESS! Result:", alchemyResult);
+      } catch (err) {
+        console.error("🔥 ALCHEMY RPC FAILED!", err);
+      }
+
+      const currentReward = await callReadOnlyFunction(StakeAbi, process.env.NEXT_PUBLIC_STAKE_CONTRACT_ADDRESS, 'getCurrentReward', walletAddress);
+      const stakeAmount = await callReadOnlyFunction(StakeAbi, process.env.NEXT_PUBLIC_STAKE_CONTRACT_ADDRESS, 'stakedAmount', walletAddress);
+      const period = await callReadOnlyFunction(StakeAbi, process.env.NEXT_PUBLIC_STAKE_CONTRACT_ADDRESS, 'stakingPeriods', walletAddress);
       console.log({currentReward, stakeAmount, period, walletAddress});
       setcurrentReward(currentReward)
       setstakeAmount(stakeAmount)
