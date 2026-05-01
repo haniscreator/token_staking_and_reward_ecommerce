@@ -1,10 +1,21 @@
 'use client'
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { useWalletStore } from "@/store/walletStore";
+import ERC20abi from "@/lib/abi/Ecr20ABI";
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { connectWallet, walletAddress, disconnectWallet } = useWalletStore();
+
+  const handleConnect = () => {
+    connectWallet(ERC20abi, process.env.NEXT_PUBLIC_ERC20_CONTRACT_ADDRESS);
+  };
+
+  const handleDisconnect = () => {
+    disconnectWallet();
+  };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -48,6 +59,12 @@ const Navbar = () => {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
             </svg>
           </button>
+          <button 
+            onClick={walletAddress ? handleDisconnect : handleConnect} 
+            className="hidden md:inline-block bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2 rounded-xl font-bold text-sm transition-colors shadow-sm"
+          >
+            {walletAddress ? `0x...${walletAddress.slice(-4)}` : "Connect Wallet"}
+          </button>
         </div>
 
         {/* Mobile Toggle */}
@@ -68,6 +85,17 @@ const Navbar = () => {
           <li><Link href="/airdrop" onClick={() => setIsMobileMenuOpen(false)}>Airdrop</Link></li>
           <li><Link href="/stake" onClick={() => setIsMobileMenuOpen(false)}>Stake & Earn</Link></li>
           <li><Link href="/store" className="text-indigo-600" onClick={() => setIsMobileMenuOpen(false)}>Store</Link></li>
+          <li>
+            <button 
+              onClick={() => {
+                walletAddress ? handleDisconnect() : handleConnect();
+                setIsMobileMenuOpen(false);
+              }} 
+              className="w-full bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-3 rounded-xl font-bold text-sm transition-colors mt-2"
+            >
+              {walletAddress ? `Disconnect (0x...${walletAddress.slice(-4)})` : "Connect Wallet"}
+            </button>
+          </li>
         </ul>
       </div>
     </header>

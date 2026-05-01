@@ -5,39 +5,30 @@ import Web3Modal from "web3modal";
 import { ethers } from "ethers";
 import { handleError } from "@/lib/handleCustomErr";
 
-// Provider options for Web3Modal
-export const options = {
-  metamask: {
-    display: {
-      name: "MetaMask",
-      description: "Connect with the MetaMask extension",
-    },
-    package: require("@metamask/providers").default,
-  },
-  walletconnect: {
-    display: {
-      name: "WalletConnect",
-      description: "Connect with WalletConnect",
-    },
-    package: require("@walletconnect/client").default,
-    options: {
-      rpc: {
-        1: process.env.NEXT_PUBLIC_INFURA_URL, // Use environment variable
-      },
-      bridge: "https://bridge.walletconnect.org",
-    },
-  },
-  custom: {
-    display: {
-      name: "Hardhat",
-      description: "Connect with your local Hardhat node",
-    },
-    package: {
-      getProvider: () =>
-        new ethers.JsonRpcProvider("http://localhost:8545"),
-    },
-  },
+// Helper to safely get the MetaMask provider and bypass Trust Wallet/Web3Modal
+const getMetaMaskProvider = async () => {
+  if (typeof window === "undefined" || !window.ethereum) {
+    throw new Error("No crypto wallet found. Please install MetaMask.");
+  }
+  
+  let provider = null;
+  // Handle EIP-6963 (Multiple injected providers like MetaMask + Trust)
+  if (window.ethereum.providers?.length) {
+    provider = window.ethereum.providers.find(
+      (p) => p.isMetaMask && !p.isTrust && !p.isTrustWallet
+    );
+  } else {
+    provider = window.ethereum;
+  }
+
+  if (!provider) {
+    throw new Error("MetaMask not found. If you have Trust Wallet, please disable it temporarily.");
+  }
+
+  await provider.request({ method: "eth_requestAccounts" });
+  return new ethers.BrowserProvider(provider);
 };
+
 
 export const useWalletStore = create((set, get) => {
   // Try to load wallet address and contract from localStorage
@@ -86,15 +77,8 @@ export const useWalletStore = create((set, get) => {
           throw new Error("Contract address is not defined.");
         }
 
-        // Initialize Web3Modal
-        const modal = new Web3Modal({
-          cacheProvider: true, // Persist user's wallet choice
-          providerOptions: options, // Your wallet provider options
-        });
-
-        // Connect wallet using Web3Modal
-        const instance = await modal.connect();
-        const web3Provider = new ethers.BrowserProvider(instance);
+        // Bypass Web3Modal and connect directly to MetaMask
+        const web3Provider = await getMetaMaskProvider();
         const signer = await web3Provider.getSigner();
         const address = await signer.getAddress();
 
@@ -152,14 +136,8 @@ export const useWalletStore = create((set, get) => {
       }
 
    
-        const modal = new Web3Modal({
-          cacheProvider: true, // Persist user's wallet choice
-          providerOptions: options, // Your wallet provider options
-        });
-
-        // Connect wallet using Web3Modal
-        const instance = await modal.connect();
-        const web3Provider = new ethers.BrowserProvider(instance);
+        // Bypass Web3Modal and connect directly to MetaMask
+        const web3Provider = await getMetaMaskProvider();
         const signer = await web3Provider.getSigner();
         const address = await signer.getAddress();
 
@@ -194,7 +172,7 @@ export const useWalletStore = create((set, get) => {
         return { success: true, msg: tx }; // Return the transaction receipt
       } catch (error) {
         const errorMessage = handleError(error);
-        console.error("Error calling transaction function:", errorMessage);
+        console.log("Error calling transaction function:", errorMessage);
         set({ storeErr: errorMessage });
 
         return { success: false, msg: errorMessage }; // Return the error message
@@ -212,14 +190,8 @@ export const useWalletStore = create((set, get) => {
 
       // Check if contract is available and connect if necessary
 
-      const modal = new Web3Modal({
-        cacheProvider: true, // Persist user's wallet choice
-        providerOptions: options, // Your wallet provider options
-      });
-
-      // Connect wallet using Web3Modal
-      const instance = await modal.connect();
-      const web3Provider = new ethers.BrowserProvider(instance);
+      // Bypass Web3Modal and connect directly to MetaMask
+      const web3Provider = await getMetaMaskProvider();
       const signer = await web3Provider.getSigner();
       const address = await signer.getAddress();
 
@@ -280,14 +252,8 @@ export const useWalletStore = create((set, get) => {
       if (!contract) {
         console.log("Contract not available. Connecting wallet...");
 
-        const modal = new Web3Modal({
-          cacheProvider: true, // Persist user's wallet choice
-          providerOptions: options, // Your wallet provider options
-        });
-
-        // Connect wallet using Web3Modal
-        const instance = await modal.connect();
-        const web3Provider = new ethers.BrowserProvider(instance);
+        // Bypass Web3Modal and connect directly to MetaMask
+        const web3Provider = await getMetaMaskProvider();
         const signer = await web3Provider.getSigner();
         const address = await signer.getAddress();
 

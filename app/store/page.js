@@ -65,7 +65,10 @@ const Store = () => {
         amountInWei
       );
 
-      if (!tx || !tx.hash) throw new Error("Transaction failed or was rejected");
+      if (!tx || tx.success === false) {
+        setMessage("Transaction was cancelled or rejected.");
+        return;
+      }
       setMessage(`Transaction sent! Hash: ${tx.hash.slice(0, 10)}... Verifying...`);
 
       const verifyRes = await fetch(`${BACKEND_URL}/verify`, {
@@ -81,7 +84,8 @@ const Store = () => {
         setMessage("Payment verification failed.");
       }
     } catch (err) {
-      console.error(err);
+      // Don't use console.error to prevent Next.js from throwing a dev overlay
+      console.log(err);
       setMessage(`Error: ${err.message}`);
     }
   };
