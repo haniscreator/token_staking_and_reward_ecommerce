@@ -146,19 +146,19 @@ router.post('/seed', async (req, res) => {
         name: "Exclusive Web3 Hoodie",
         description: "Premium cotton hoodie for the ultimate Web3 developer.",
         price: 150, // 150 RBO
-        image: "https://picsum.photos/seed/hoodie/400/400"
+        image: "https://iamhans.dreamhosters.com/imgs/1.jpeg"
       },
       {
         name: "Ledger Nano X - Crypto Wallet",
         description: "Secure your crypto assets with the leading hardware wallet.",
         price: 300, // 300 RBO
-        image: "https://picsum.photos/seed/ledger/400/400"
+        image: "https://iamhans.dreamhosters.com/imgs/2.jpg"
       },
       {
         name: "Metaverse Coffee Mug",
         description: "Start your morning right before you dive into the code.",
         price: 50, // 50 RBO
-        image: "https://picsum.photos/seed/mug/400/400"
+        image: "https://iamhans.dreamhosters.com/imgs/3.png"
       }
     ];
 
