@@ -11,8 +11,33 @@ const Staking = () => {
   const [selectedPlan, setSelectedPlan] = useState('OneMonth');  // Default staking plan
   const [error, setError] = useState(false);
   const [errors, setErrors] = useState(false);
+  const [liveStaked, setLiveStaked] = useState(null);
+  const [liveReward, setLiveReward] = useState(null);
   const {callTransactionFunction, callReadOnlyFunction, connectWallet, disconnectWallet, walletAddress} = useWalletStore()
   
+
+  useEffect(() => {
+    if (!walletAddress) {
+      setLiveStaked(null);
+      setLiveReward(null);
+      return;
+    }
+    const fetchLiveStats = async () => {
+      try {
+        const stakedRaw = await callReadOnlyFunction(StakeAbi, process.env.NEXT_PUBLIC_STAKE_CONTRACT_ADDRESS, 'stakedAmount', walletAddress);
+        const rewardRaw = await callReadOnlyFunction(StakeAbi, process.env.NEXT_PUBLIC_STAKE_CONTRACT_ADDRESS, 'getCurrentReward', walletAddress);
+        if (stakedRaw !== undefined) {
+          setLiveStaked(ethers.formatUnits(stakedRaw, 18));
+        }
+        if (rewardRaw !== undefined) {
+          setLiveReward(ethers.formatUnits(rewardRaw, 18));
+        }
+      } catch (err) {
+        console.error("Error fetching live stats:", err);
+      }
+    };
+    fetchLiveStats();
+  }, [walletAddress]);
 
   const handleStakeAmount= async(e)=>{
     setStakeAmount(e.target.value)
@@ -96,6 +121,19 @@ const Staking = () => {
   return (
     <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8 rounded-2xl shadow-sm text-slate-900 dark:text-white transition-colors">
       <div className="max-w-xl mx-auto space-y-6">
+
+        {liveStaked !== null && (
+          <div className="bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-800 p-5 rounded-2xl flex justify-between items-center text-sm font-bold gap-4 transition-all">
+            <div>
+              <span className="text-slate-400 uppercase tracking-wider block text-xs">Your Staked Balance</span>
+              <span className="text-indigo-600 dark:text-indigo-400 text-lg font-black">{parseFloat(liveStaked).toLocaleString()} RBO</span>
+            </div>
+            <div className="text-right">
+              <span className="text-slate-400 uppercase tracking-wider block text-xs">Pending Reward</span>
+              <span className="text-indigo-600 dark:text-indigo-400 text-lg font-black">{parseFloat(liveReward).toLocaleString()} RBO</span>
+            </div>
+          </div>
+        )}
         
         {/* Staking Amount Input */}
         <div>
